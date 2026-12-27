@@ -30,6 +30,9 @@ function BrandSlide({ animated }: { animated?: boolean }) {
         <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[rgba(243,238,226,0.65)] md:mt-7 md:text-lg">
           Luxury fragrances that linger like a whispered promise.
         </p>
+        <p className="mx-auto mt-4 max-w-md text-[11px] tracking-[0.14em] text-[var(--gold)] uppercase md:text-xs">
+          Buy 1 perfume, get a FREE 5ml tester + FREE home delivery
+        </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:mt-10 md:gap-4">
           <Link href="/shop" className="btn-gold">
             Shop Collection

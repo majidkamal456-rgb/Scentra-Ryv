@@ -7,12 +7,7 @@ import { CitySelect } from "@/components/CitySelect";
 import { fetchProductMeta } from "@/data/productMeta";
 import { formatPrice, products } from "@/data/products";
 import { apiGet, apiPostForm, type CheckoutResponse } from "@/lib/api";
-import {
-  estimateShippingForCity,
-  hasFreeShipping,
-  SHIPPING_OTHER,
-  type ShippingCity,
-} from "@/lib/shipping";
+import { estimateShippingForCity, type ShippingCity } from "@/lib/shipping";
 import { useCart, useCartHydrated } from "@/store/cart";
 
 type TesterSlot = {
@@ -62,7 +57,6 @@ export default function CheckoutPage() {
   const shipping = useMemo(() => estimateShippingForCity(selectedCity), [selectedCity]);
   const cartSubtotal = hydrated ? subtotal() : 0;
   const orderTotal = cartSubtotal + shipping;
-  const freeDelivery = hasFreeShipping(selectedCity);
 
   const testerSlots: TesterSlot[] = useMemo(() => {
     const slots: TesterSlot[] = [];
@@ -73,7 +67,7 @@ export default function CheckoutPage() {
           key: `${item.productId}-${q}`,
           label: `Free tester #${n}`,
           forProductName: item.name,
-          slug: products[0]?.slug ?? "amition-x",
+          slug: products[0]?.slug ?? "ambition-x",
         });
         n += 1;
       }
@@ -117,7 +111,7 @@ export default function CheckoutPage() {
   // Keep one tester choice per paid perfume unit
   useEffect(() => {
     setTesterSlugs((prev) => {
-      const defaultSlug = products[0]?.slug ?? "amition-x";
+      const defaultSlug = products[0]?.slug ?? "ambition-x";
       return testerSlots.map((slot, i) => prev[i] || slot.slug || defaultSlug);
     });
   }, [testerSlots]);
@@ -229,7 +223,7 @@ export default function CheckoutPage() {
             Cash on Delivery · Bank transfer also accepted
           </p>
           <p className="mt-3 border border-[var(--gold)]/30 bg-[color-mix(in_srgb,var(--gold)_10%,transparent)] px-3 py-2 text-[11px] tracking-[0.12em] text-[var(--gold)] uppercase">
-            Buy perfume · get free tester — {paidUnits} tester{paidUnits > 1 ? "s" : ""} included
+            Buy 1 perfume, get a FREE 5ml tester + FREE home delivery
           </p>
           <form onSubmit={onSubmit} className="mt-8 space-y-4">
             <Field label="Full name" name="name" required />
@@ -264,12 +258,12 @@ export default function CheckoutPage() {
 
             <fieldset className="space-y-4 border border-[var(--gold)]/35 bg-[color-mix(in_srgb,var(--gold)_6%,transparent)] p-4">
               <legend className="px-2 text-[11px] tracking-[0.16em] text-[var(--gold)] uppercase">
-                Choose your free tester{paidUnits > 1 ? "s" : ""}
+                Choose your FREE 5ml tester{paidUnits > 1 ? "s" : ""}
               </legend>
               <p className="text-xs leading-relaxed text-[var(--muted)]">
                 You bought <strong className="text-[var(--fg)]">{paidUnits}</strong> perfume
-                {paidUnits > 1 ? "s" : ""}. Pick any scent as free tester for each — e.g. buy{" "}
-                <em>Prime Ryv</em>, get <em>Crush On You</em> tester.
+                {paidUnits > 1 ? "s" : ""}. Pick any scent as a FREE 5ml tester for each — e.g. buy{" "}
+                <em>Prime Ryv</em>, get <em>Crush On You</em> tester. Tester price Rs. 0.
               </p>
               {testerSlots.map((slot, index) => (
                 <label key={slot.key} className="block">
@@ -287,7 +281,7 @@ export default function CheckoutPage() {
                   >
                     {products.map((p) => (
                       <option key={p.slug} value={p.slug}>
-                        {p.name} — Free Tester
+                        {p.name} — FREE 5ml tester · Rs. 0
                       </option>
                     ))}
                   </select>
@@ -387,6 +381,7 @@ export default function CheckoutPage() {
               <li key={item.productId} className="flex justify-between gap-4 text-sm">
                 <span>
                   {item.name} × {item.quantity}
+                  {item.sizeMl ? ` · ${item.sizeMl}` : ""}
                 </span>
                 <span className="text-[var(--gold)]">{formatPrice(item.price * item.quantity)}</span>
               </li>
@@ -397,7 +392,7 @@ export default function CheckoutPage() {
               return (
                 <li key={`t-${slot.key}`} className="flex justify-between gap-4 text-sm text-[var(--gold)]">
                   <span>
-                    {name} · Free Tester
+                    {name} · FREE 5ml tester
                     <span className="mt-0.5 block text-[10px] tracking-wide text-[var(--muted)] normal-case">
                       with {slot.forProductName}
                     </span>
@@ -415,29 +410,20 @@ export default function CheckoutPage() {
           <div className="mt-3 flex justify-between text-sm">
             <span className="text-[var(--muted)]">
               Shipping
-              {selectedCity ? (
-                <span className="mt-0.5 block text-[10px] tracking-wide normal-case">
-                  {freeDelivery ? "Free delivery" : `Rs. ${SHIPPING_OTHER} shipping`}
-                </span>
-              ) : (
-                <span className="mt-0.5 block text-[10px] tracking-wide normal-case">
-                  Select city to calculate
-                </span>
-              )}
+              <span className="mt-0.5 block text-[10px] tracking-wide normal-case">
+                Free home delivery all over Pakistan
+              </span>
             </span>
-            <span className="text-[var(--gold)]">
-              {selectedCity ? formatPrice(shipping) : "—"}
-            </span>
+            <span className="text-[var(--gold)]">{formatPrice(shipping)}</span>
           </div>
           <div className="mt-4 flex justify-between border-t border-[var(--border)] pt-4">
             <span className="text-[var(--muted)]">Total</span>
             <span className="font-serif text-xl text-[var(--gold)]">
-              {selectedCity ? formatPrice(orderTotal) : formatPrice(cartSubtotal)}
+              {formatPrice(orderTotal)}
             </span>
           </div>
           <p className="mt-3 text-xs text-[var(--muted)]">
-            {paidUnits} free tester{paidUnits > 1 ? "s" : ""} · Rs. 181 Leopard areas free ·
-            else Rs. {SHIPPING_OTHER}
+            {paidUnits} FREE 5ml tester{paidUnits > 1 ? "s" : ""} · Rs. 0 · Free home delivery
           </p>
         </aside>
       </div>

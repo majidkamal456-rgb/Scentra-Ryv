@@ -18,6 +18,8 @@ from .api_serializers import (
 from .emails import send_order_notification, send_return_request_notification
 from .forms import ProductReviewForm, ReturnRequestForm
 from .models import Order, OrderItem, Product, ProductReview, annotate_product_ratings
+from .review_spam import mark_review_submitted, review_spam_error
+from .slugs import lookup_slugs
 from .shipping import (
     NEARBY_CITIES,
     NEARBY_CITY_LABELS,
@@ -58,9 +60,18 @@ def product_list(request):
     return Response(serializer.data)
 
 
+def _product_by_slug(slug, *, annotated=False):
+    qs = annotate_product_ratings(Product.objects.all()) if annotated else Product.objects.all()
+    for candidate in lookup_slugs(slug):
+        product = qs.filter(slug=candidate).first()
+        if product:
+            return product
+    return get_object_or_404(qs, slug=slug)
+
+
 @api_view(['GET'])
 def product_detail(request, slug):
-    product = get_object_or_404(annotate_product_ratings(Product.objects.all()), slug=slug)
+    product = _product_by_slug(slug, annotated=True)
     serializer = ProductDetailSerializer(product, context={'request': request})
     data = serializer.data
     related = annotate_product_ratings(Product.objects.exclude(pk=product.pk))[:6]
@@ -76,7 +87,7 @@ def review_list(request):
     qs = ProductReview.objects.filter(is_approved=True).select_related('product')
     slug = request.query_params.get('product', '').strip()
     if slug:
-        qs = qs.filter(product__slug=slug)
+        qs = qs.filter(product__slug__in=lookup_slugs(slug))
     qs = qs.order_by('-created_at')[:60]
     serializer = ProductReviewSerializer(qs, many=True, context={'request': request})
     return Response(serializer.data)
@@ -87,8 +98,8 @@ def site_config(request):
     return Response({
         'whatsapp_number': getattr(settings, 'WHATSAPP_NUMBER', '923177478167'),
         'contact_email': getattr(settings, 'CONTACT_EMAIL', 'scentraryv@gmail.com'),
-        'shipping_nearby_rate': str(settings.SHIPPING_NEARBY_RATE),
-        'shipping_other_rate': str(settings.SHIPPING_OTHER_RATE),
+        'shipping_nearby_rate': '0.00',
+        'shipping_other_rate': '0.00',
         'bank_details': getattr(settings, 'BANK_DETAILS', {}),
         'nearby_cities': sorted(NEARBY_CITIES),
         'nearby_provinces': sorted(NEARBY_PROVINCE_KEYWORDS),
@@ -108,7 +119,7 @@ def site_config(request):
                 'FREE_TESTER_SUBTEXT',
                 'Choose any fragrance tester free with your order.',
             ),
-            'size_label': getattr(settings, 'FREE_TESTER_SIZE_LABEL', 'Free Tester'),
+            'size_label': getattr(settings, 'FREE_TESTER_SIZE_LABEL', '5ml'),
         },
     })
 
@@ -117,11 +128,7 @@ def site_config(request):
 def shipping_cities(request):
     """
     Flaship GET /cities/ → Leopard-operating cities only.
-
-    Free shipping (DC 0):
-      - Punjab / ICT Leopard cities, OR
-      - Leopard destinations where inclusive DC (fuel + ST) <= ~181
-    Else: SHIPPING_OTHER_RATE (Rs. 200).
+    Customer delivery is free nationwide.
     """
     from .flaship import estimate_leopard_inclusive_dc, shipping_city_options
 
@@ -147,14 +154,11 @@ def shipping_cities(request):
         {
             'success': True,
             'count': len(options),
-            'shipping_free': str(settings.SHIPPING_NEARBY_RATE),
-            'shipping_paid': str(settings.SHIPPING_OTHER_RATE),
+            'shipping_free': '0.00',
+            'shipping_paid': '0.00',
             'free_dc_max': free_dc_max,
             'standard_leopard_dc': standard_dc,
-            'rule': (
-                f'Free for Punjab/ICT, or Leopard DC incl. fuel+ST <= {free_dc_max}; '
-                f'else Rs. {settings.SHIPPING_OTHER_RATE}'
-            ),
+            'rule': 'Free home delivery all over Pakistan',
             'cities': options,
         }
     )
@@ -449,20 +453,33 @@ def return_request(request):
 
 
 @api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def product_review_create(request, slug):
-    product = get_object_or_404(Product, slug=slug)
+    product = _product_by_slug(slug)
+    spam_error = review_spam_error(request, product)
+    if spam_error == 'honeypot':
+        return Response({
+            'success': True,
+            'message': 'Thank you! Your review will appear after approval.',
+        }, status=status.HTTP_201_CREATED)
+    if spam_error:
+        return Response({'detail': spam_error}, status=status.HTTP_400_BAD_REQUEST)
+
     form = ProductReviewForm(request.data, request.FILES)
     if not form.is_valid():
         return Response(form.errors, status=status.HTTP_400_BAD_REQUEST)
 
     review = form.save(commit=False)
     review.product = product
+    review.is_approved = False
     review.save()
+    mark_review_submitted(request)
 
     return Response({
         'success': True,
-        'message': 'Thank you! Your review has been submitted.',
+        'message': 'Thank you! Your review will appear after approval.',
         'id': review.id,
         'average_rating': product.average_rating,
         'review_count': product.review_count,

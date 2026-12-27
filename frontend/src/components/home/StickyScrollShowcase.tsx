@@ -13,7 +13,7 @@ import {
 } from "framer-motion";
 import { useRef, useState } from "react";
 import {
-  formatPrice,
+  formatPriceWithSize,
   scrollProducts,
   type Product,
 } from "@/data/products";
@@ -131,7 +131,7 @@ function TextLayer({
         ))}
       </div>
       <p className="font-serif mt-6 text-2xl text-[var(--gold)] md:text-3xl">
-        {formatPrice(product.price)}
+        {formatPriceWithSize(product.price, product.sizeMl)}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button
@@ -270,7 +270,7 @@ function ReducedList() {
               ))}
             </div>
             <p className="font-serif mt-5 text-2xl text-[var(--gold)]">
-              {formatPrice(product.price)}
+              {formatPriceWithSize(product.price, product.sizeMl)}
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <button

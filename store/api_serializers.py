@@ -26,6 +26,7 @@ class ProductListSerializer(serializers.ModelSerializer):
             'short_description',
             'price',
             'size_ml',
+            'longevity_hours',
             'stock',
             'image_main',
             'gender',

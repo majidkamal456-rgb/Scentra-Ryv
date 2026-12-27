@@ -1,3 +1,4 @@
+import { canonicalSlug } from "@/data/products";
 import { fetchApiReviews, type ApiReview } from "@/lib/api";
 import { mediaUrl } from "@/lib/media";
 
@@ -61,7 +62,8 @@ export async function fetchReviews(productSlug?: string): Promise<Review[]> {
     // Fallback: load all reviews and filter client-side
     try {
       const all = await fetchReviews();
-      return all.filter((r) => r.productSlug === productSlug);
+      const wanted = canonicalSlug(productSlug);
+      return all.filter((r) => canonicalSlug(r.productSlug) === wanted);
     } catch {
       return [];
     }
@@ -69,7 +71,8 @@ export async function fetchReviews(productSlug?: string): Promise<Review[]> {
 }
 
 export function getReviewsForProduct(slug: string) {
-  return (cache ?? []).filter((r) => r.productSlug === slug);
+  const wanted = canonicalSlug(slug);
+  return (cache ?? []).filter((r) => canonicalSlug(r.productSlug) === wanted);
 }
 
 export function getHomeReviews() {

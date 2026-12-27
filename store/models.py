@@ -19,7 +19,12 @@ class Product(models.Model):
     heart_notes = models.CharField(max_length=255)
     base_notes = models.CharField(max_length=255)
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    size_ml = models.CharField(max_length=20, default='50ml')
+    size_ml = models.CharField(max_length=20, default='50ml', blank=True)
+    longevity_hours = models.PositiveSmallIntegerField(
+        blank=True,
+        null=True,
+        help_text='How long the fragrance lasts, in hours. Leave blank to hide on the storefront.',
+    )
     stock = models.PositiveIntegerField(default=50)
     image_main = models.ImageField(upload_to='products/', blank=True, null=True)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, default='unisex')
@@ -108,7 +113,7 @@ class ProductReview(models.Model):
     comment = models.TextField()
     image = models.ImageField(upload_to='reviews/images/', blank=True, null=True)
     video = models.FileField(upload_to='reviews/videos/', blank=True, null=True)
-    is_approved = models.BooleanField(default=True)
+    is_approved = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

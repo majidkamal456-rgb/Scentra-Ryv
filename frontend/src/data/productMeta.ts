@@ -5,6 +5,8 @@ export type ProductMeta = {
   averageRating: number;
   reviewCount: number;
   price?: number;
+  sizeMl?: string;
+  longevityHours?: number | null;
 };
 
 let cache: Record<string, ProductMeta> | null = null;
@@ -18,8 +20,16 @@ function mapProducts(list: ApiProduct[]): Record<string, ProductMeta> {
       averageRating: Number(p.average_rating) || 0,
       reviewCount: Number(p.review_count) || 0,
       price: Number(p.price) || undefined,
+      sizeMl: typeof p.size_ml === "string" ? p.size_ml : undefined,
+      longevityHours:
+        p.longevity_hours != null && Number(p.longevity_hours) > 0
+          ? Number(p.longevity_hours)
+          : null,
     };
   }
+  // Keep checkout working across the Amition → Ambition slug rename.
+  if (out["amition-x"] && !out["ambition-x"]) out["ambition-x"] = out["amition-x"];
+  if (out["ambition-x"] && !out["amition-x"]) out["amition-x"] = out["ambition-x"];
   return out;
 }
 

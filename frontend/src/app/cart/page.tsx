@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice } from "@/data/products";
+import { formatPrice, formatPriceWithSize } from "@/data/products";
 import { useCart, useCartHydrated } from "@/store/cart";
 
 export default function CartPage() {
@@ -39,8 +39,9 @@ export default function CartPage() {
                     <Link href={`/product/${item.slug}`} className="font-serif text-xl hover:text-[var(--gold)]">
                       {item.name}
                     </Link>
-                    <p className="text-sm text-[var(--muted)]">{item.sizeMl}</p>
-                    <p className="mt-1 text-[var(--gold)]">{formatPrice(item.price)}</p>
+                    <p className="mt-1 text-[var(--gold)]">
+                      {formatPriceWithSize(item.price, item.sizeMl)}
+                    </p>
                   </div>
                   <div className="mt-3 flex items-center gap-4 sm:mt-0">
                     <div className="flex items-center border border-[var(--border)]">
@@ -70,9 +71,10 @@ export default function CartPage() {
               Subtotal{" "}
               <span className="font-serif text-2xl text-[var(--gold)]">{formatPrice(subtotal())}</span>
             </p>
-            <p className="text-xs text-[var(--muted)]">
-              Rs. 181 Leopard areas free · Rs. 200 elsewhere · COD
+            <p className="text-xs tracking-[0.08em] text-[var(--gold)] uppercase">
+              Buy 1 perfume, get a FREE 5ml tester + FREE home delivery
             </p>
+            <p className="text-xs text-[var(--muted)]">Tester Rs. 0 · Delivery Rs. 0 · COD</p>
             <Link href="/checkout" className="btn-gold">
               Proceed to checkout
             </Link>

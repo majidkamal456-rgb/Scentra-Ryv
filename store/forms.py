@@ -210,3 +210,17 @@ class ProductReviewForm(forms.ModelForm):
         self.fields['video'].required = False
         self.fields['image'].validators.append(validate_review_image)
         self.fields['video'].validators.append(validate_review_video)
+        self.fields['name'].max_length = 120
+        self.fields['comment'].min_length = 10
+
+    def clean_name(self):
+        name = (self.cleaned_data.get('name') or '').strip()
+        if len(name) < 2:
+            raise forms.ValidationError('Please enter your name.')
+        return name
+
+    def clean_comment(self):
+        comment = (self.cleaned_data.get('comment') or '').strip()
+        if len(comment) < 10:
+            raise forms.ValidationError('Please write at least 10 characters in your review.')
+        return comment

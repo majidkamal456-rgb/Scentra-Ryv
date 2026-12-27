@@ -11,6 +11,7 @@ from .cart import Cart
 from .emails import send_order_notification, send_return_request_notification
 from .forms import CheckoutForm, ProductReviewForm, ReturnRequestForm
 from .models import Order, OrderItem, Product, annotate_product_ratings
+from .review_spam import mark_review_submitted, review_spam_error
 from .shipping import (
     NEARBY_CITIES,
     NEARBY_CITY_LABELS,
@@ -62,11 +63,20 @@ def product_detail(request, slug):
     if request.method == 'POST' and request.POST.get('form_type') == 'review':
         review_form = ProductReviewForm(request.POST, request.FILES)
         if review_form.is_valid():
-            review = review_form.save(commit=False)
-            review.product = product
-            review.save()
-            messages.success(request, 'Thank you! Your review has been submitted.')
-            return redirect(product.get_absolute_url() + '#reviews')
+            spam_error = review_spam_error(request, product)
+            if spam_error == 'honeypot':
+                messages.success(request, 'Thank you! Your review will appear after approval.')
+                return redirect(product.get_absolute_url() + '#reviews')
+            if spam_error:
+                messages.error(request, spam_error)
+            else:
+                review = review_form.save(commit=False)
+                review.product = product
+                review.is_approved = False
+                review.save()
+                mark_review_submitted(request)
+                messages.success(request, 'Thank you! Your review will appear after approval.')
+                return redirect(product.get_absolute_url() + '#reviews')
 
     return render(request, 'store/product_detail.html', {
         'product': product,

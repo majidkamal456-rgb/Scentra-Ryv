@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Product } from "@/data/products";
+import { canonicalSlug, type Product } from "@/data/products";
 
 export type CartItem = {
   productId: string;
@@ -78,6 +78,18 @@ export const useCart = create<CartState>()(
     {
       name: "scentra_cart_v2",
       partialize: (state) => ({ items: state.items }),
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        state.items = state.items.map((item) => {
+          const slug = canonicalSlug(item.slug);
+          if (slug === item.slug && item.name !== "Amition X") return item;
+          return {
+            ...item,
+            slug,
+            name: item.name === "Amition X" ? "Ambition X" : item.name,
+          };
+        });
+      },
     },
   ),
 );

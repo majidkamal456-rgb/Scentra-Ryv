@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Shipping policy",
   description:
-    "Scentra Ryv shipping — free where Leopard DC is Rs. 181 (incl. fuel + ST), Rs. 200 elsewhere. Cash on Delivery nationwide.",
+    "Scentra Ryv shipping — free home delivery all over Pakistan. Cash on Delivery nationwide.",
 };
 
 export default function ShippingPolicyPage() {
@@ -17,13 +17,12 @@ export default function ShippingPolicyPage() {
           business days; remote areas may take slightly longer.
         </p>
         <p>
-          <strong className="text-[var(--fg)]">Free delivery</strong> for destinations where
-          Leopard DC is about <strong className="text-[var(--fg)]">Rs. 181</strong> (incl. 16% ST
-          + fuel) — shown as free at checkout.
+          <strong className="text-[var(--fg)]">Free home delivery</strong> is included on every
+          order, all over Pakistan.
         </p>
         <p>
-          <strong className="text-[var(--fg)]">Rs. 200 shipping</strong> for cities where Leopard
-          DC is higher than Rs. 181 (remote / out-of-zone areas).
+          Buy 1 perfume and get a <strong className="text-[var(--fg)]">FREE 5ml tester</strong>{" "}
+          with free home delivery.
         </p>
         <p>
           <strong className="text-[var(--fg)]">Cash on Delivery</strong> is available on eligible

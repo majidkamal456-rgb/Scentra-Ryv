@@ -4,12 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
-  formatPrice,
+  formatPriceWithSize,
   genderLabel,
+  longevityLabel,
   products,
   type Product,
 } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
+import { ReviewForm } from "@/components/ReviewForm";
 import { fetchReviews, getReviewsForProduct, type Review } from "@/data/reviews";
 import { fetchApiProductDetail } from "@/lib/api";
 import { flyToCart } from "@/lib/flyToCart";
@@ -27,11 +29,17 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const [productReviews, setProductReviews] = useState<Review[]>(() =>
     getReviewsForProduct(product.slug),
   );
+  const [sizeMl, setSizeMl] = useState(product.sizeMl);
+  const [longevityHours, setLongevityHours] = useState<number | null>(
+    product.longevityHours ?? null,
+  );
 
   useEffect(() => {
     let cancelled = false;
     setActiveIdx(0);
     setGallery([product.image]);
+    setSizeMl(product.sizeMl);
+    setLongevityHours(product.longevityHours ?? null);
 
     fetchApiProductDetail(product.slug)
       .then((detail) => {
@@ -44,6 +52,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
           if (u && !urls.includes(u)) urls.push(u);
         }
         if (urls.length) setGallery(urls);
+        if (typeof detail.size_ml === "string") setSizeMl(detail.size_ml);
+        const hours = Number(detail.longevity_hours);
+        setLongevityHours(Number.isFinite(hours) && hours > 0 ? hours : null);
 
         if (detail.reviews?.length) {
           setProductReviews(
@@ -59,6 +70,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
               video: mediaUrl(r.video),
             })),
           );
+        } else {
+          setProductReviews([]);
         }
       })
       .catch(() => {
@@ -66,13 +79,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
       });
 
     fetchReviews(product.slug).then((list) => {
-      if (!cancelled && list.length) setProductReviews(list);
+      if (!cancelled) setProductReviews(list);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [product.slug, product.image, product.name]);
+  }, [product.slug, product.image, product.name, product.sizeMl, product.longevityHours]);
 
   const activeImage = gallery[activeIdx] ?? product.image;
 
@@ -125,12 +138,21 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
         <div>
           <p className="text-[11px] tracking-[0.28em] text-[var(--gold)] uppercase">
-            {genderLabel(product.gender)} · {product.sizeMl}
+            {genderLabel(product.gender)}
+            {sizeMl.trim() ? ` · ${sizeMl.trim()}` : ""}
           </p>
           <h1 className="font-serif mt-2 text-4xl md:text-6xl">{product.name}</h1>
           <p className="mt-2 text-sm text-[var(--muted)]">Inspired by {product.inspiredBy}</p>
           <p className="font-serif mt-4 text-3xl text-[var(--gold)]">
-            {formatPrice(product.price)}
+            {formatPriceWithSize(product.price, sizeMl)}
+          </p>
+          {longevityLabel(longevityHours) ? (
+            <p className="mt-2 text-sm tracking-wide text-[var(--muted)]">
+              {longevityLabel(longevityHours)}
+            </p>
+          ) : null}
+          <p className="mt-4 border border-[var(--gold)]/30 bg-[color-mix(in_srgb,var(--gold)_8%,transparent)] px-3 py-2 text-[11px] tracking-[0.12em] text-[var(--gold)] uppercase">
+            Buy 1 perfume, get a FREE 5ml tester + FREE home delivery
           </p>
           <p className="mt-6 leading-relaxed text-[var(--muted)]">{product.description}</p>
 
@@ -170,18 +192,24 @@ export function ProductDetailClient({ product }: { product: Product }) {
             >
               Add to cart
             </button>
+            <a href="#write-review" className="btn-outline">
+              Write a review
+            </a>
           </div>
           <p className="mt-4 text-xs tracking-wider text-[var(--muted)] uppercase">
-            Cash on Delivery · Nationwide shipping
+            Cash on Delivery · Free home delivery all over Pakistan
           </p>
         </div>
       </div>
 
-      <section className="mt-20">
-        <h2 className="font-serif text-3xl">Reviews</h2>
-        {productReviews.length === 0 ? (
-          <p className="mt-6 text-sm text-[var(--muted)]">No reviews yet for this fragrance.</p>
-        ) : (
+      <section id="reviews" className="mt-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-serif text-3xl">Reviews</h2>
+          <a href="#write-review" className="btn-outline">
+            Write a review
+          </a>
+        </div>
+        {productReviews.length > 0 ? (
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {productReviews.map((r) => (
               <article key={r.id} className="border border-[var(--border)] bg-[var(--surface)] p-5">
@@ -214,7 +242,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </article>
             ))}
           </div>
-        )}
+        ) : null}
+        <ReviewForm productSlug={product.slug} productName={product.name} />
       </section>
 
       <section className="mt-20">

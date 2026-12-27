@@ -72,6 +72,7 @@ export type ApiProduct = {
   short_description?: string;
   price: string | number;
   size_ml?: string;
+  longevity_hours?: number | null;
   image_main?: string | null;
   gender?: string;
   average_rating?: number | null;
@@ -174,8 +175,18 @@ export function fetchApiReviews(productSlug?: string) {
   return apiGet<ApiReview[]>(path);
 }
 
-export function fetchApiProductDetail(slug: string) {
-  return apiGet<ApiProductDetail>(`/products/${encodeURIComponent(slug)}/`);
+export async function fetchApiProductDetail(slug: string) {
+  try {
+    return await apiGet<ApiProductDetail>(`/products/${encodeURIComponent(slug)}/`);
+  } catch (err) {
+    if (slug === "ambition-x") {
+      return apiGet<ApiProductDetail>("/products/amition-x/");
+    }
+    if (slug === "amition-x") {
+      return apiGet<ApiProductDetail>("/products/ambition-x/");
+    }
+    throw err;
+  }
 }
 
 export function fetchApiOrder(orderNumber: string, live = false) {

@@ -6,7 +6,10 @@ export type Product = {
   name: string;
   gender: Gender;
   price: number;
+  /** Bottle size shown next to price. Empty = hidden until a real value is entered. */
   sizeMl: string;
+  /** Wear time in hours. Null/undefined = hidden until a real value is entered. */
+  longevityHours?: number | null;
   shortDescription: string;
   description: string;
   topNotes: string[];
@@ -32,7 +35,7 @@ function slugify(name: string) {
 const raw = [
   {
     id: "1",
-    name: "Amition X",
+    name: "Ambition X",
     gender: "men" as const,
     price: 2000,
     sizeMl: "50ml",
@@ -148,7 +151,7 @@ const raw = [
 
 /** Sticky scroll chapter order (matches design brief). */
 export const SCROLL_ORDER = [
-  "Amition X",
+  "Ambition X",
   "AL-FAKHAMA",
   "Prime Ryv",
   "Crush On You",
@@ -169,12 +172,37 @@ export const scrollProducts: Product[] = SCROLL_ORDER.map(
   (name) => products.find((p) => p.name === name)!,
 );
 
+export const SLUG_ALIASES: Record<string, string> = {
+  "amition-x": "ambition-x",
+};
+
+export function canonicalSlug(slug: string) {
+  return SLUG_ALIASES[slug] ?? slug;
+}
+
 export function getProduct(slug: string) {
-  return products.find((p) => p.slug === slug);
+  const canonical = canonicalSlug(slug);
+  return products.find((p) => p.slug === canonical);
 }
 
 export function formatPrice(n: number) {
   return `Rs. ${n.toLocaleString("en-PK")}`;
+}
+
+/** Size label next to a price. Returns empty when size is missing. */
+export function formatSizeLabel(sizeMl?: string | null) {
+  const value = (sizeMl ?? "").trim();
+  return value;
+}
+
+export function formatPriceWithSize(price: number, sizeMl?: string | null) {
+  const size = formatSizeLabel(sizeMl);
+  return size ? `${formatPrice(price)} · ${size}` : formatPrice(price);
+}
+
+export function longevityLabel(hours?: number | null) {
+  if (hours == null || !Number.isFinite(hours) || hours <= 0) return null;
+  return `Lasts ${hours} hours`;
 }
 
 export function genderLabel(g: Gender) {

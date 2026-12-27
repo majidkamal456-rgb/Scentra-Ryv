@@ -23,6 +23,14 @@ export default async function OrderPage({ params }: Props) {
             Status: <span className="text-[var(--gold)]">{order.status.replaceAll("_", " ")}</span>
           </p>
           <p>
+            Delivery:{" "}
+            <span className="text-[var(--gold)]">
+              {Number(order.shipping) > 0
+                ? `Rs. ${Number(order.shipping).toLocaleString("en-PK")}`
+                : "Free"}
+            </span>
+          </p>
+          <p>
             Total:{" "}
             <span className="text-[var(--gold)]">
               Rs. {Number(order.total_amount).toLocaleString("en-PK")}
@@ -33,7 +41,7 @@ export default async function OrderPage({ params }: Props) {
           </p>
           {order.free_tester_name ? (
             <p className="mt-3 text-[var(--gold)]">
-              Free tester included: {order.free_tester_name}
+              FREE 5ml tester included: {order.free_tester_name}
             </p>
           ) : null}
           <ul className="mt-4 space-y-1 text-left">

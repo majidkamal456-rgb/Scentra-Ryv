@@ -1,8 +1,7 @@
-/** Shipping helpers — live cities from /api/store/cities/ (Flaship). */
+/** Shipping helpers — delivery is free nationwide. */
 
 export const SHIPPING_FREE = 0;
-/** Delivery charges outside free Leopard ~181 DC zone. */
-export const SHIPPING_OTHER = 200;
+export const SHIPPING_OTHER = 0;
 
 export type ShippingCity = {
   id: number;
@@ -15,21 +14,17 @@ export type ShippingCity = {
   courier_dc?: string | null;
 };
 
-export function parseShippingAmount(value: string | number | undefined, fallback = SHIPPING_OTHER): number {
+export function parseShippingAmount(value: string | number | undefined, fallback = SHIPPING_FREE): number {
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) ? n : fallback;
 }
 
-export function hasFreeShipping(city: ShippingCity | null | undefined): boolean {
-  if (!city) return false;
-  if (typeof city.free_shipping === "boolean") return city.free_shipping;
-  return Boolean(city.has_leopard && city.is_punjab);
+export function hasFreeShipping(_city?: ShippingCity | null): boolean {
+  return true;
 }
 
-export function estimateShippingForCity(city: ShippingCity | null | undefined): number {
-  if (!city) return SHIPPING_OTHER;
-  if (hasFreeShipping(city)) return parseShippingAmount(city.shipping, SHIPPING_FREE);
-  return parseShippingAmount(city.shipping, SHIPPING_OTHER);
+export function estimateShippingForCity(_city?: ShippingCity | null): number {
+  return SHIPPING_FREE;
 }
 
 function compact(s: string): string {
@@ -71,12 +66,10 @@ export function cityMatchScore(city: ShippingCity, query: string): number {
   if (name.includes(q) || norm.includes(q)) return 700 - name.indexOf(q);
   if (namc.includes(qc) || nc.includes(qc)) return 650;
 
-  // Word-prefix: "lah" → "Lahore"
   for (const part of norm.split(/\s+/)) {
     if (part.startsWith(q)) return 600;
   }
 
-  // Typo tolerance (queta → quetta, islambad → islamabad)
   if (qc.length >= 3) {
     const dist = Math.min(editDistance(qc, nc), editDistance(qc, namc));
     const maxDist = qc.length <= 4 ? 1 : qc.length <= 7 ? 2 : 3;

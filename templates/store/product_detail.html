@@ -201,6 +201,8 @@
              init() {
                const ratingEl = document.getElementById('review-rating-input');
                if (ratingEl) ratingEl.value = this.rating;
+               const startedEl = document.getElementById('review-started-at');
+               if (startedEl) startedEl.value = String(Date.now());
                document.getElementById('review-image-input')?.addEventListener('change', (e) => {
                  this.imageName = e.target.files?.[0]?.name || '';
                });
@@ -360,6 +362,10 @@
       <form method="post" enctype="multipart/form-data" class="space-y-7">
         {% csrf_token %}
         <input type="hidden" name="form_type" value="review">
+        <input type="hidden" name="form_started_at" id="review-started-at" value="">
+        <div class="hidden" aria-hidden="true">
+          <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
         {{ review_form.rating }}
 
         <div>

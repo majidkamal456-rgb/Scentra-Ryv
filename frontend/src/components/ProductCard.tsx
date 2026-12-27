@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { formatPrice, genderLabel, type Product } from "@/data/products";
+import { formatPriceWithSize, genderLabel, type Product } from "@/data/products";
 import { fetchProductMeta } from "@/data/productMeta";
 import { flyToCart } from "@/lib/flyToCart";
 import { useCart } from "@/store/cart";
@@ -18,6 +18,7 @@ export function ProductCard({ product }: Props) {
   const btnRef = useRef<HTMLButtonElement>(null);
   const [avg, setAvg] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
+  const [sizeMl, setSizeMl] = useState(product.sizeMl);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,6 +28,7 @@ export function ProductCard({ product }: Props) {
       if (m) {
         setAvg(m.averageRating);
         setReviewCount(m.reviewCount);
+        if (typeof m.sizeMl === "string") setSizeMl(m.sizeMl);
       }
     });
     return () => {
@@ -54,7 +56,7 @@ export function ProductCard({ product }: Props) {
           sizes="(max-width: 768px) 50vw, 25vw"
         />
         <span className="absolute top-2.5 left-2.5 z-10 max-w-[calc(100%-1.25rem)] bg-[var(--gold)] px-2 py-1 text-[9px] font-semibold tracking-[0.14em] text-black uppercase shadow-sm sm:top-3 sm:left-3 sm:px-2.5 sm:text-[10px]">
-          Free tester
+          Free 5ml tester
         </span>
       </Link>
 
@@ -69,28 +71,24 @@ export function ProductCard({ product }: Props) {
           {product.name}
         </Link>
 
-        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-          {reviewCount > 0 ? (
-            <>
-              <span className="text-[var(--gold)]" aria-label={`${avg.toFixed(1)} stars`}>
-                {"★".repeat(Math.min(5, Math.round(avg)))}
-              </span>
-              <span>
-                {avg.toFixed(1)} · {reviewCount} reviews
-              </span>
-            </>
-          ) : (
-            <span>No reviews yet</span>
-          )}
-        </div>
+        {reviewCount > 0 ? (
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">
+            <span className="text-[var(--gold)]" aria-label={`${avg.toFixed(1)} stars`}>
+              {"★".repeat(Math.min(5, Math.round(avg)))}
+            </span>
+            <span>
+              {avg.toFixed(1)} · {reviewCount} reviews
+            </span>
+          </div>
+        ) : null}
 
         <p className="mt-2 text-[10px] tracking-[0.08em] text-[var(--gold)]/90 uppercase sm:text-[11px]">
-          Buy 1 · get free tester
+          Buy 1 · free 5ml tester + free delivery
         </p>
 
         <div className="mt-2.5 flex items-center justify-between gap-2">
           <p className="text-sm font-medium text-[var(--gold)] md:text-base">
-            {formatPrice(product.price)}
+            {formatPriceWithSize(product.price, sizeMl)}
           </p>
           <button
             ref={btnRef}

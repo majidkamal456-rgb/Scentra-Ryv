@@ -457,17 +457,16 @@ def shipping_city_options(*, leopard_only: bool = True) -> list[dict[str, Any]]:
     Checkout city list from Flaship GET /cities/.
 
     Default: only cities where Leopard operates.
-    Free: Punjab/ICT, or Leopard DC <= ~181. Else Rs. 200.
+    Customer delivery is free nationwide.
     """
-    free_rate = str(getattr(settings, "SHIPPING_NEARBY_RATE", "0.00"))
-    paid_rate = str(getattr(settings, "SHIPPING_OTHER_RATE", "200.00"))
+    free_rate = "0.00"
     standard_dc = estimate_leopard_inclusive_dc()
     source = fetch_leopard_cities() if leopard_only else fetch_flaship_cities()
     options = []
     for row in source:
         leopard = city_has_leopard(row)
         estimated = estimate_leopard_dc_for_city(row)
-        free = city_qualifies_free_shipping(row)
+        free = True
         options.append(
             {
                 "id": row.get("id"),
@@ -479,7 +478,7 @@ def shipping_city_options(*, leopard_only: bool = True) -> list[dict[str, Any]]:
                 "free_shipping": free,
                 "courier_dc": str(estimated) if estimated is not None else None,
                 "standard_dc": str(standard_dc),
-                "shipping": free_rate if free else paid_rate,
+                "shipping": free_rate,
                 "couriers": [
                     {
                         "code": c.get("code"),

@@ -170,10 +170,9 @@ STORAGES = {
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Store / checkout settings
-# Free: Leopard standard DC (≈ Rs. 181 incl. fuel + ST). Else customer DC Rs. 200.
+# Store / checkout settings — free home delivery all over Pakistan
 SHIPPING_NEARBY_RATE = Decimal(os.getenv('SHIPPING_NEARBY_RATE', '0.00'))
-SHIPPING_OTHER_RATE = Decimal(os.getenv('SHIPPING_OTHER_RATE', '200.00'))
+SHIPPING_OTHER_RATE = Decimal('0.00')
 
 # Flaship Partners (cities / courier booking) — keep key server-side only
 FLASHIP_API_KEY = os.getenv('FLASHIP_API_KEY', '').strip()
@@ -223,14 +222,14 @@ FREE_TESTER_OFFER_ENABLED = os.getenv('FREE_TESTER_OFFER_ENABLED', 'True').lower
     '1',
     'yes',
 )
-FREE_TESTER_SIZE_LABEL = os.getenv('FREE_TESTER_SIZE_LABEL', 'Free Tester')
+FREE_TESTER_SIZE_LABEL = os.getenv('FREE_TESTER_SIZE_LABEL', '5ml')
 FREE_TESTER_HEADLINE = os.getenv(
     'FREE_TESTER_HEADLINE',
-    'Buy any perfume — get a free tester',
+    'Buy 1 perfume, get a FREE 5ml tester + FREE home delivery',
 )
 FREE_TESTER_SUBTEXT = os.getenv(
     'FREE_TESTER_SUBTEXT',
-    'One free tester per perfume you buy — choose any scent at checkout.',
+    'One FREE 5ml tester per perfume you buy — tester Rs. 0, delivery Rs. 0.',
 )
 
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')

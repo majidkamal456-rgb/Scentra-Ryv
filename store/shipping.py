@@ -431,31 +431,11 @@ def is_remote_city(city, address=None):
 
 
 def calculate_shipping(quantity, city=None, address=None):
-    """
-    Free (no DC): Punjab/ICT cities, or Leopard DC incl. fuel+ST <= ~181.
-    Paid: all other cities — SHIPPING_OTHER_RATE (Rs. 200).
-    """
+    """Free home delivery all over Pakistan."""
     quantity = int(quantity or 0)
     if quantity <= 0:
         return Decimal('0.00')
-
-    free_rate = getattr(settings, 'SHIPPING_NEARBY_RATE', Decimal('0.00'))
-    paid_rate = getattr(settings, 'SHIPPING_OTHER_RATE', Decimal('200.00'))
-
-    try:
-        from .flaship import fetch_leopard_cities, is_free_shipping_city
-
-        if fetch_leopard_cities():
-            if is_free_shipping_city(city or '', address):
-                return Decimal(free_rate)
-            return Decimal(paid_rate)
-    except Exception:
-        pass
-
-    # Offline fallback — static Punjab allowlist
-    if is_nearby_city(city, address):
-        return Decimal(free_rate)
-    return Decimal(paid_rate)
+    return Decimal('0.00')
 
 
 def shipping_range(quantity):

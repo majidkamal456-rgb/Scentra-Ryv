@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
-import { formatPrice } from "@/data/products";
+import { formatPrice, formatPriceWithSize } from "@/data/products";
 import { useCart, useCartHydrated } from "@/store/cart";
 
 type Props = {
@@ -81,8 +81,9 @@ export function CartDrawer({ open, onClose }: Props) {
                     >
                       {item.name}
                     </Link>
-                    <p className="text-xs text-[var(--muted)]">{item.sizeMl}</p>
-                    <p className="mt-1 text-sm text-[var(--gold)]">{formatPrice(item.price)}</p>
+                    <p className="mt-1 text-sm text-[var(--gold)]">
+                      {formatPriceWithSize(item.price, item.sizeMl)}
+                    </p>
                     <div className="mt-2 flex items-center gap-3">
                       <div className="flex items-center border border-[var(--border)]">
                         <button
@@ -134,10 +135,7 @@ export function CartDrawer({ open, onClose }: Props) {
             Checkout
           </Link>
           <p className="mt-2 text-center text-[10px] tracking-wider text-[var(--gold)] uppercase md:mt-3">
-            Buy 1 perfume · get a free tester
-          </p>
-          <p className="mt-1 text-center text-[10px] tracking-wider text-[var(--muted)] uppercase">
-            Rs. 181 Leopard areas free · Rs. 200 elsewhere
+            Buy 1 perfume, get a FREE 5ml tester + FREE home delivery
           </p>
         </div>
       </aside>

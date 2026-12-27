@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import {
-  hasFreeShipping,
-  SHIPPING_OTHER,
-  suggestCities,
-  type ShippingCity,
-} from "@/lib/shipping";
+import { hasFreeShipping, suggestCities, type ShippingCity } from "@/lib/shipping";
 
 type Props = {
   cities: ShippingCity[];
@@ -189,9 +184,7 @@ export function CitySelect({ cities, loading, selectedId, onSelect }: Props) {
       {selected && !open ? (
         <p className="mt-1.5 text-[11px] text-[var(--muted)]">
           Selected: <strong className="text-[var(--fg)]">{selected.name}</strong>
-          {hasFreeShipping(selected)
-            ? " · free delivery"
-            : ` · Rs. ${SHIPPING_OTHER} shipping`}
+          {hasFreeShipping(selected) ? " · free home delivery" : ""}
         </p>
       ) : null}
     </div>

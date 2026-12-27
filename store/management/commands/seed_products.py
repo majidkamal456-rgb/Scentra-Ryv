@@ -5,10 +5,10 @@ from store.models import Product
 
 PRODUCTS = [
     {
-        'name': 'Amition X',
+        'name': 'Ambition X',
         'short_description': 'Inspired by Dunhill Desire — apple, teak wood & warm vanilla musk.',
         'description': (
-            'Amition X is a bold amber-woody fragrance inspired by the iconic Dunhill Desire. '
+            'Ambition X is a bold amber-woody fragrance inspired by the iconic Dunhill Desire. '
             'It opens with a crisp burst of apple, sparkling lemon, bergamot, and orange blossom — '
             'fresh, vibrant, and instantly captivating. At the heart, soft rose blends with rich teak wood '
             'and earthy patchouli for a confident, masculine depth. The dry-down settles into warm vanilla '
