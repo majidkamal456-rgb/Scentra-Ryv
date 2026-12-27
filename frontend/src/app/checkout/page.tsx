@@ -41,7 +41,7 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "bank">("cod");
   const [paymentScreenshot, setPaymentScreenshot] = useState<File | null>(null);
   const [bankDetails, setBankDetails] = useState<BankDetails | null>(null);
-  const safeItems = hydrated ? items : [];
+  const safeItems = useMemo(() => (hydrated ? items : []), [hydrated, items]);
 
   const selectedCity = useMemo(
     () => cities.find((c) => c.id === selectedCityId) ?? null,

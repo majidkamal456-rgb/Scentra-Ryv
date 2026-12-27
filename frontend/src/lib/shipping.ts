@@ -19,11 +19,13 @@ export function parseShippingAmount(value: string | number | undefined, fallback
   return Number.isFinite(n) ? n : fallback;
 }
 
-export function hasFreeShipping(_city?: ShippingCity | null): boolean {
+export function hasFreeShipping(city?: ShippingCity | null): boolean {
+  void city;
   return true;
 }
 
-export function estimateShippingForCity(_city?: ShippingCity | null): number {
+export function estimateShippingForCity(city?: ShippingCity | null): number {
+  void city;
   return SHIPPING_FREE;
 }
 
